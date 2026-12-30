@@ -27,7 +27,7 @@ jobs:
       - name: Initialize Capacitor Android App
         run: |
           npm init -y
-          npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6 @capacitor/splash-screen@6 @jofr/capacitor-media-session@6
+          npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6 @capacitor/splash-screen@6 @jofr/capacitor-media-session --legacy-peer-deps
           mkdir -p www
           echo '<!DOCTYPE html><html><head><meta http-equiv="refresh" content="0;url=https://hitster.pro"></head><body></body></html>' > www/index.html
           npx cap init "Hitster" "pro.hitster.app" --web-dir=www
@@ -68,9 +68,11 @@ jobs:
           find android/app/src/main/res -name "splash.png" -delete
           mkdir -p android/app/src/main/res/drawable
 
-          cat << 'EOF' > android/app/src/main/res/drawable/ic_splash_play.xml
+          NS="http://android.com"
+
+          cat << EOF > android/app/src/main/res/drawable/ic_splash_play.xml
           <?xml version="1.0" encoding="utf-8"?>
-          <vector xmlns:android="http://android.com"
+          <vector xmlns:android="$NS"
               android:width="64dp"
               android:height="64dp"
               android:viewportWidth="24"
@@ -81,9 +83,9 @@ jobs:
           </vector>
           EOF
 
-          cat << 'EOF' > android/app/src/main/res/drawable/splash.xml
+          cat << EOF > android/app/src/main/res/drawable/splash.xml
           <?xml version="1.0" encoding="utf-8"?>
-          <layer-list xmlns:android="http://android.com">
+          <layer-list xmlns:android="$NS">
               <item android:drawable="@android:color/black"/>
               <item android:gravity="center" android:width="120dp" android:height="120dp">
                   <shape android:shape="oval">
