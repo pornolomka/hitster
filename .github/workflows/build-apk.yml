@@ -27,7 +27,7 @@ jobs:
       - name: Initialize Capacitor Android App
         run: |
           npm init -y
-          npm install @capacitor/core @capacitor/cli @capacitor/android @capacitor/splash-screen @capacitor-community/keep-awake
+          npm install @capacitor/core @capacitor/cli @capacitor/android @capacitor/splash-screen
           mkdir -p www
           echo '<!DOCTYPE html><html><head><meta http-equiv="refresh" content="0;url=https://hitster.pro"></head><body></body></html>' > www/index.html
           npx cap init "Hitster" "pro.hitster.app" --web-dir=www
@@ -65,7 +65,6 @@ jobs:
             cp google-services.json android/app/google-services.json
           fi
 
-          # Kodla Splash Screen XML yarat (Qara fon + Yaşıl Hitster Play ikonu)
           mkdir -p android/app/src/main/res/drawable
           cat << 'EOF' > android/app/src/main/res/drawable/splash.xml
           <?xml version="1.0" encoding="utf-8"?>
@@ -84,10 +83,8 @@ jobs:
           </layer-list>
           EOF
 
-          # AndroidManifest.xml-ə arxa fon səsi və WakeLock icazələri əlavə et
-          sed -i 's/<uses-permission android:name="android.permission.INTERNET" \/>/<uses-permission android:name="android.permission.INTERNET" \/>\n    <uses-permission android:name="android.permission.WAKE_LOCK" \/>\n    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" \/>\n    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" \/>/' android/app/src/main/AndroidManifest.xml
+          sed -i 's/<uses-permission android:name="android.permission.INTERNET" \/>/<uses-permission android:name="android.permission.INTERNET" \/>\n    <uses-permission android:name="android.permission.WAKE_LOCK" \/>\n    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" \/>/' android/app/src/main/AndroidManifest.xml
 
-          # MainActivity-də ekran sönəndə WebView-nin dayanmamasını təmin et
           MAIN_ACT=$(find android/app/src/main/java -name "MainActivity.java")
           cat << 'EOF' > "$MAIN_ACT"
           package pro.hitster.app;
