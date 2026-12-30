@@ -27,7 +27,7 @@ jobs:
       - name: Initialize Capacitor Android App
         run: |
           npm init -y
-          npm install @capacitor/core @capacitor/cli @capacitor/android @capacitor/splash-screen
+          npm install @capacitor/core @capacitor/cli @capacitor/android @capacitor/splash-screen @jofr/capacitor-media-session
           mkdir -p www
           echo '<!DOCTYPE html><html><head><meta http-equiv="refresh" content="0;url=https://hitster.pro"></head><body></body></html>' > www/index.html
           npx cap init "Hitster" "pro.hitster.app" --web-dir=www
@@ -59,15 +59,13 @@ jobs:
           EOF
           npx cap add android
 
-      - name: Configure Splash Screen & Background Audio
+      - name: Configure Splash Screen & Native Media Service
         run: |
           if [ -f "google-services.json" ]; then
             cp google-services.json android/app/google-services.json
           fi
 
-          # Capacitor-un yaratdığı standart splash.png fayllarını silirik ki, dublikat xətası verməsin
           find android/app/src/main/res -name "splash.png" -delete
-
           mkdir -p android/app/src/main/res/drawable
 
           cat << 'EOF' > android/app/src/main/res/drawable/ic_splash_play.xml
@@ -100,33 +98,7 @@ jobs:
           </layer-list>
           EOF
 
-          sed -i 's/<uses-permission android:name="android.permission.INTERNET" \/>/<uses-permission android:name="android.permission.INTERNET" \/>\n    <uses-permission android:name="android.permission.WAKE_LOCK" \/>\n    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" \/>/' android/app/src/main/AndroidManifest.xml
-
-          MAIN_ACT=$(find android/app/src/main/java -name "MainActivity.java")
-          cat << 'EOF' > "$MAIN_ACT"
-          package pro.hitster.app;
-
-          import android.os.Bundle;
-          import android.view.WindowManager;
-          import com.getcapacitor.BridgeActivity;
-
-          public class MainActivity extends BridgeActivity {
-              @Override
-              public void onCreate(Bundle savedInstanceState) {
-                  super.onCreate(savedInstanceState);
-                  getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
-              }
-
-              @Override
-              public void onPause() {
-                  super.onPause();
-                  if (this.bridge != null && this.bridge.getWebView() != null) {
-                      this.bridge.getWebView().onResume();
-                      this.bridge.getWebView().resumeTimers();
-                  }
-              }
-          }
-          EOF
+          sed -i 's/<uses-permission android:name="android.permission.INTERNET" \/>/<uses-permission android:name="android.permission.INTERNET" \/>\n    <uses-permission android:name="android.permission.WAKE_LOCK" \/>\n    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" \/>\n    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" \/>/' android/app/src/main/AndroidManifest.xml
 
       - name: Build Debug APK
         run: |
