@@ -66,6 +66,20 @@ jobs:
           fi
 
           mkdir -p android/app/src/main/res/drawable
+
+          cat << 'EOF' > android/app/src/main/res/drawable/ic_splash_play.xml
+          <?xml version="1.0" encoding="utf-8"?>
+          <vector xmlns:android="http://android.com"
+              android:width="64dp"
+              android:height="64dp"
+              android:viewportWidth="24"
+              android:viewportHeight="24">
+              <path
+                  android:fillColor="#FFFFFF"
+                  android:pathData="M8,5v14l11,-7z"/>
+          </vector>
+          EOF
+
           cat << 'EOF' > android/app/src/main/res/drawable/splash.xml
           <?xml version="1.0" encoding="utf-8"?>
           <layer-list xmlns:android="http://android.com">
@@ -75,11 +89,11 @@ jobs:
                       <solid android:color="#1DB954"/>
                   </shape>
               </item>
-              <item android:gravity="center" android:width="56dp" android:height="56dp">
-                  <vector android:width="56dp" android:height="56dp" android:viewportWidth="24" android:viewportHeight="24">
-                      <path android:fillColor="#FFFFFF" android:pathData="M8,5v14l11,-7z"/>
-                  </vector>
-              </item>
+              <item
+                  android:gravity="center"
+                  android:width="64dp"
+                  android:height="64dp"
+                  android:drawable="@drawable/ic_splash_play"/>
           </layer-list>
           EOF
 
