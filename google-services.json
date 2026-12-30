@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "591612545576",
+    "project_id": "hitster-c49a9",
+    "storage_bucket": "hitster-c49a9.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:591612545576:android:058f80f3b2a389893d831d",
+        "android_client_info": {
+          "package_name": "pro.hitster.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyA3L4lYUWXnl_S74ItnJaHG0ZFbvyjR1Kk"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
