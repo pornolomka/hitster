@@ -27,7 +27,7 @@ jobs:
       - name: Initialize Capacitor Android App
         run: |
           npm init -y
-          npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6 @capacitor/splash-screen@6 @jofr/capacitor-media-session@6 --legacy-peer-deps
+          npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6 @capacitor/splash-screen@6 @jofr/capacitor-media-session --legacy-peer-deps
           mkdir -p www
           echo '<!DOCTYPE html><html><head><meta http-equiv="refresh" content="0;url=https://hitster.pro"></head><body></body></html>' > www/index.html
           npx cap init "Hitster" "pro.hitster.app" --web-dir=www
