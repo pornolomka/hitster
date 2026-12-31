@@ -43,7 +43,7 @@ jobs:
             },
             "android": {
               "backgroundColor": "#121212",
-              "appendUserAgent": "HitsterApp"
+              "appendUserAgent": "HitsterApp/1.3"
             },
             "plugins": {
               "SplashScreen": {
@@ -63,11 +63,10 @@ jobs:
           npx cap add android
           npx cap sync android
 
-      - name: Configure Splash Screen, Media & Firebase Push
+      - name: Configure Splash, Media, Firebase & DownloadManager
         run: |
           if [ -f "google-services.json" ]; then
             cp google-services.json android/app/google-services.json
-            # Google Services plaginini Gradle fayllarına əlavə edir
             sed -i 's/dependencies {/dependencies {\n        classpath "com.google.gms:google-services:4.4.2"/' android/build.gradle
             echo 'apply plugin: "com.google.gms.google-services"' >> android/app/build.gradle
           fi
@@ -110,6 +109,53 @@ jobs:
           sed -i 's/<uses-permission android:name="android.permission.INTERNET" \/>/<uses-permission android:name="android.permission.INTERNET" \/>\n    <uses-permission android:name="android.permission.WAKE_LOCK" \/>\n    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" \/>\n    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" \/>\n    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" \/>/' android/app/src/main/AndroidManifest.xml
 
           sed -i 's/<\/application>/    <meta-data android:name="com.google.firebase.messaging.default_notification_icon" android:resource="@drawable\/ic_splash_play" \/>\n    <\/application>/' android/app/src/main/AndroidManifest.xml
+
+          # MainActivity.java faylına Android DownloadManager (APK və MP3 yükləmə) dəstəyi yazır
+          cat << 'EOF' > android/app/src/main/java/pro/hitster/app/MainActivity.java
+          package pro.hitster.app;
+
+          import android.app.DownloadManager;
+          import android.content.Context;
+          import android.net.Uri;
+          import android.os.Bundle;
+          import android.os.Environment;
+          import android.webkit.CookieManager;
+          import android.webkit.DownloadListener;
+          import android.webkit.URLUtil;
+          import android.widget.Toast;
+          import com.getcapacitor.BridgeActivity;
+
+          public class MainActivity extends BridgeActivity {
+              @Override
+              public void onCreate(Bundle savedInstanceState) {
+                  super.onCreate(savedInstanceState);
+                  this.bridge.getWebView().setDownloadListener(new DownloadListener() {
+                      @Override
+                      public void onDownloadStart(String url, String userAgent, String contentDisposition, String mimetype, long contentLength) {
+                          try {
+                              DownloadManager.Request request = new DownloadManager.Request(Uri.parse(url));
+                              String filename = URLUtil.guessFileName(url, contentDisposition, mimetype);
+                              if (url.contains("download-apk")) {
+                                  filename = "hitster.apk";
+                              }
+                              request.setMimeType(mimetype);
+                              String cookies = CookieManager.getInstance().getCookie(url);
+                              request.addRequestHeader("cookie", cookies);
+                              request.addRequestHeader("User-Agent", userAgent);
+                              request.setTitle(filename);
+                              request.setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED);
+                              request.setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS, filename);
+                              DownloadManager dm = (DownloadManager) getSystemService(Context.DOWNLOAD_SERVICE);
+                              dm.enqueue(request);
+                              Toast.makeText(getApplicationContext(), "Yüklənir: " + filename, Toast.LENGTH_LONG).show();
+                          } catch (Exception e) {
+                              Toast.makeText(getApplicationContext(), "Download error", Toast.LENGTH_SHORT).show();
+                          }
+                      }
+                  });
+              }
+          }
+          EOF
 
           npx cap sync android
 
