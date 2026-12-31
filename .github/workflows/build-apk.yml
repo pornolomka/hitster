@@ -27,7 +27,7 @@ jobs:
       - name: Initialize Capacitor Android App
         run: |
           npm init -y
-          npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6 @capacitor/splash-screen@6 @jofr/capacitor-media-session --legacy-peer-deps
+          npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6 @capacitor/splash-screen@6 @jofr/capacitor-media-session@6 --legacy-peer-deps
           mkdir -p www
           echo '<!DOCTYPE html><html><head><meta http-equiv="refresh" content="0;url=https://hitster.pro"></head><body></body></html>' > www/index.html
           npx cap init "Hitster" "pro.hitster.app" --web-dir=www
@@ -58,6 +58,7 @@ jobs:
           }
           EOF
           npx cap add android
+          npx cap sync android
 
       - name: Configure Splash Screen & Native Media Service
         run: |
@@ -100,7 +101,9 @@ jobs:
           </layer-list>
           EOF
 
-          sed -i 's/<uses-permission android:name="android.permission.INTERNET" \/>/<uses-permission android:name="android.permission.INTERNET" \/>\n    <uses-permission android:name="android.permission.WAKE_LOCK" \/>\n    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" \/>\n    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" \/>/' android/app/src/main/AndroidManifest.xml
+          sed -i 's/<uses-permission android:name="android.permission.INTERNET" \/>/<uses-permission android:name="android.permission.INTERNET" \/>\n    <uses-permission android:name="android.permission.WAKE_LOCK" \/>\n    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" \/>\n    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" \/>\n    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" \/>/' android/app/src/main/AndroidManifest.xml
+
+          npx cap sync android
 
       - name: Build Debug APK
         run: |
