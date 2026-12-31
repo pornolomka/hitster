@@ -27,7 +27,7 @@ jobs:
       - name: Initialize Capacitor Android App
         run: |
           npm init -y
-          npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6 @capacitor/splash-screen@6 @jofr/capacitor-media-session --legacy-peer-deps
+          npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6 @capacitor/splash-screen@6 @capacitor/push-notifications@6 @jofr/capacitor-media-session --legacy-peer-deps
           mkdir -p www
           echo '<!DOCTYPE html><html><head><meta http-equiv="refresh" content="0;url=https://hitster.pro"></head><body></body></html>' > www/index.html
           npx cap init "Hitster" "pro.hitster.app" --web-dir=www
@@ -53,6 +53,9 @@ jobs:
                 "androidSplashResourceName": "splash",
                 "androidScaleType": "CENTER",
                 "showSpinner": false
+              },
+              "PushNotifications": {
+                "presentationOptions": ["badge", "sound", "alert"]
               }
             }
           }
@@ -60,7 +63,7 @@ jobs:
           npx cap add android
           npx cap sync android
 
-      - name: Configure Splash Screen & Native Media Service
+      - name: Configure Splash Screen, Media & Firebase Push
         run: |
           if [ -f "google-services.json" ]; then
             cp google-services.json android/app/google-services.json
@@ -102,6 +105,8 @@ jobs:
           EOF
 
           sed -i 's/<uses-permission android:name="android.permission.INTERNET" \/>/<uses-permission android:name="android.permission.INTERNET" \/>\n    <uses-permission android:name="android.permission.WAKE_LOCK" \/>\n    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" \/>\n    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" \/>\n    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" \/>/' android/app/src/main/AndroidManifest.xml
+
+          sed -i 's/<\/application>/    <meta-data android:name="com.google.firebase.messaging.default_notification_icon" android:resource="@drawable\/ic_splash_play" \/>\n    <\/application>/' android/app/src/main/AndroidManifest.xml
 
           npx cap sync android
 
